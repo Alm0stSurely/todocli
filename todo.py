@@ -33,9 +33,16 @@ def cli():
     pass
 
 
+def _add_task_argument(func):
+    """Add task argument with shell_complete if Click 8.0+ is available."""
+    # shell_complete parameter was added in Click 8.0
+    try:
+        return click.argument('task', shell_complete=lambda ctx, param, incomplete: [])(func)
+    except TypeError:
+        return click.argument('task')(func)
+
 @cli.command()
-# TODO: Implement shell completion for task names in the future
-@click.argument('task', shell_complete=lambda ctx, param, incomplete: [])
+@_add_task_argument
 @click.option(
     "--priority",
     type=click.Choice(["high", "medium", "low"], case_sensitive=False),
